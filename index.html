@@ -39,11 +39,11 @@
     .detail-head { padding: 0 0 1.5rem; }
     .detail-head a { color: var(--accent); text-underline-offset: .2em; }
     .detail-head h2 { margin: 1.1rem 0 .3rem; font-size: clamp(1.8rem, 5vw, 3rem); }
-    .photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1rem; padding-bottom: 4rem; }
-    .photos a { display: block; }
-    .photos a:first-child { grid-column: 1 / -1; justify-self: center; }
-    .photos img { display: block; width: 100%; max-height: 72vh; object-fit: contain; }
-    @media (max-width: 29rem) { .wrap { width: calc(100% - 2rem); } .grid { gap: 1.25rem .65rem; } .meta { overflow-wrap: anywhere; } .photos { grid-template-columns: 1fr; } }
+    .photos { height: 72vh; height: min(72dvh, 52rem); margin-bottom: 2rem; overflow-y: auto; scroll-snap-type: y mandatory; }
+    .photos a { display: grid; place-items: center; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+    .photos a:focus-visible { outline-offset: -2px; }
+    .photos img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+    @media (max-width: 29rem) { .wrap { width: calc(100% - 2rem); } .grid { gap: 1.25rem .65rem; } .meta { overflow-wrap: anywhere; } }
     @media (prefers-reduced-motion: reduce) { .cover img, .cover-title { transition: none; } }
   </style>
 </head>
@@ -71,7 +71,7 @@
       <h2 id="gallery-title"></h2>
       <span id="gallery-meta" class="meta"></span>
     </div>
-    <div id="photos" class="photos"></div>
+    <div id="photos" class="photos" role="region" aria-label="공연 사진 갤러리" tabindex="0"></div>
   </main>
   <script>
     const works = [

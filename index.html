@@ -3,157 +3,170 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lim Eunju | 공연 아카이브</title>
+  <meta name="description" content="임은주의 연출, 무대디자인, 의상디자인, 인형 작업을 모은 공연 아카이브.">
+  <title>Lim Eunju</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500..700&amp;family=Gaegu:wght@400;700&amp;family=Noto+Serif+KR:wght@500&amp;display=swap">
   <style>
-    * { box-sizing: border-box }
-    body { margin: 0 auto; max-width: 76rem; padding: 0 clamp(1.25rem, 6vw, 5rem); background: #f4f0e8; color: #29241e; font-family: system-ui, sans-serif }
-    header { padding: clamp(3rem, 9vw, 8rem) 0 2.5rem; border-bottom: 1px solid #b8a999 }
-    h1 { margin: 0; font: 400 clamp(3.6rem, 11vw, 8rem)/.95 Georgia, serif }
-    header p { margin: 1.3rem 0 0; letter-spacing: .12em }
-    main { padding: 2rem 0 5rem }
-    .filters { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: end }
-    label { display: grid; gap: .4rem; font-size: .9rem }
-    select { min-width: 9rem; padding: .6rem; border: 1px solid #8b7970; border-radius: .2rem; background: #fffaf2; color: inherit; font: inherit }
-    #status { color: #66574d; margin: 2rem 0 }
-    #works { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap: 1.5rem }
-    article { min-width: 0; padding: 1rem 0; border-top: 1px solid #b8a999 }
-    article img, #detail img { display: block; max-width: 100%; height: auto }
-    article img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover }
-    a { color: #783c27; text-underline-offset: .2em }
-    #detail { max-width: 52rem }
-    #detail section { margin-top: 2rem }
-    figure { margin: 1rem 0 }
+    :root { color-scheme: light; --paper: #f9f8f5; --ink: #272421; --muted: #615951; --line: #d9d3cb; --accent: #79352f; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: Caveat, Gaegu, "Segoe Print", "Malgun Gothic", sans-serif; font-weight: 500; }
+    button, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    .wrap { width: min(100% - 3rem, 67rem); margin-inline: auto; }
+    header { padding: clamp(3.5rem, 8vw, 7rem) 0 clamp(2rem, 5vw, 3.5rem); }
+    h1 { margin: 0; font-size: clamp(3.75rem, 9vw, 6.75rem); font-weight: 500; line-height: 1; }
+    .filter-bar { padding: .75rem 0; margin-bottom: 2rem; container-type: inline-size; }
+    .roles { display: flex; gap: min(.4rem, 1cqi); }
+    .roles button { flex: none; min-height: 2.75rem; border: 0; background: transparent; padding: .5rem min(.55rem, 1cqi); font-size: min(.875rem, 3.3cqi); white-space: nowrap; }
+    .roles button:focus-visible { outline-offset: -2px; }
+    .roles button:hover { color: var(--accent); background: #f1ebe6; }
+    .roles button[aria-pressed="true"] { color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem clamp(.8rem, 2.5vw, 1.75rem); padding-bottom: 4rem; }
+    .card { display: block; color: inherit; text-decoration: none; }
+    .cover { position: relative; overflow: hidden; background: #e7e1d9; aspect-ratio: 1; }
+    .cover img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .24s ease; }
+    .card:hover img { transform: scale(1.035); }
+    .cover-title, .detail-head h2 { font-family: "Noto Serif KR", Batang, serif; font-weight: 500; }
+    .cover-title { position: absolute; inset: 0; display: grid; place-items: center; padding: .55rem; background: rgb(20 16 14 / .48); color: white; text-align: center; font-size: clamp(.6875rem, 1.8vw, .875rem); overflow-wrap: anywhere; opacity: 0; transition: opacity .2s ease; }
+    .card:focus-visible .cover-title { opacity: 1; }
+    @media (hover: hover) { .card:hover .cover-title { opacity: 1; } }
+    .meta { display: block; margin-top: .2rem; color: var(--muted); font-size: .875rem; }
+    .empty { grid-column: 1 / -1; color: var(--muted); }
+    .sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+    .detail-head { padding: 0 0 1.5rem; }
+    .detail-head a { color: var(--accent); text-underline-offset: .2em; }
+    .detail-head h2 { margin: 1.1rem 0 .3rem; font-size: clamp(1.8rem, 5vw, 3rem); }
+    .photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1rem; padding-bottom: 4rem; }
+    .photos a { display: block; }
+    .photos a:first-child { grid-column: 1 / -1; justify-self: center; }
+    .photos img { display: block; width: 100%; max-height: 72vh; object-fit: contain; }
+    @media (max-width: 29rem) { .wrap { width: calc(100% - 2rem); } .grid { gap: 1.25rem .65rem; } .meta { overflow-wrap: anywhere; } .photos { grid-template-columns: 1fr; } }
+    @media (prefers-reduced-motion: reduce) { .cover img, .cover-title { transition: none; } }
   </style>
 </head>
 <body>
-  <header>
+  <header class="wrap">
     <h1>Lim Eunju</h1>
-    <p>공연 아카이브</p>
   </header>
-  <main>
-    <div id="listing">
-      <div class="filters">
-        <label>역할
-          <select id="role">
-            <option value="">전체 역할</option>
-            <option>연출</option><option>무대</option><option>의상</option><option>인형</option>
-          </select>
-        </label>
-        <label>연도
-          <select id="year"><option value="">전체 연도</option></select>
-        </label>
+  <main class="wrap" id="listing">
+    <div class="filter-bar">
+      <div class="roles" role="group" aria-label="역할">
+        <button type="button" data-role="" aria-pressed="true">ALL</button>
+        <button type="button" data-role="연출" aria-pressed="false">DIRECTING</button>
+        <button type="button" data-role="무대디자인" aria-pressed="false">SET DESIGN</button>
+        <button type="button" data-role="의상디자인" aria-pressed="false">COSTUME DESIGN</button>
+        <button type="button" data-role="인형" aria-pressed="false">PUPPETRY</button>
       </div>
-      <p id="status" role="status"></p>
-      <div id="works"></div>
     </div>
-    <div id="detail" hidden></div>
+    <p id="status" class="sr-only" role="status"></p>
+    <div id="works" class="grid"></div>
+    <noscript>공연 사진을 보려면 브라우저에서 JavaScript를 켜 주세요.</noscript>
   </main>
-  <script type="application/json" id="archive-data">
-    []
-  </script>
+  <main class="wrap" id="detail" aria-labelledby="gallery-title" hidden>
+    <div class="detail-head">
+      <a id="back" href="index.html">작품 목록</a>
+      <h2 id="gallery-title"></h2>
+      <span id="gallery-meta" class="meta"></span>
+    </div>
+    <div id="photos" class="photos"></div>
+  </main>
   <script>
-    const works = JSON.parse(document.querySelector('#archive-data').textContent);
-    const role = document.querySelector('#role');
-    const year = document.querySelector('#year');
+    const works = [
+      { name: '꼭두각 시간놀음', year: 2026, role: '연출', cover: 5, focus: '72% 50%', count: 8 },
+      { name: '홍위의 벗', year: 2025, role: '의상디자인', cover: 57, photos: [57, 56, 58, 47, 48, 23, 49, 1, 43, 50] },
+      { name: '소녀춘향', year: 2025, role: '의상디자인', cover: 8, focus: '65% 50%', count: 16 },
+      { name: '신파의세기', year: 2025, role: '무대디자인', cover: 1, focus: '30% 50%', count: 3 },
+      { name: '0의 시간', year: 2025, role: '인형', cover: 18, count: 23 },
+      { name: '개화만사성', year: 2025, role: '인형', cover: 5, focus: '50% 38%', count: 7 },
+      { name: '박첨지뎐 2', year: 2025, role: '인형', cover: 4, count: 7 }
+    ];
+    const grid = document.querySelector('#works');
     const status = document.querySelector('#status');
-    const cards = document.querySelector('#works');
-    const listing = document.querySelector('#listing');
-    const detail = document.querySelector('#detail');
+    const roles = [...document.querySelectorAll('[data-role]')];
+    const photos = document.querySelector('#photos');
+    const params = new URLSearchParams(location.search);
+    const requestedRole = params.get('role');
+    let activeRole = roles.some(button => button.dataset.role === requestedRole) ? requestedRole : '';
 
-    function add(parent, tag, text) {
+    function node(tag, text, className) {
       const element = document.createElement(tag);
-      if (text !== undefined) element.textContent = text;
-      parent.append(element);
+      if (text) element.textContent = text;
+      if (className) element.className = className;
       return element;
     }
 
-    function image(parent, photo) {
-      const img = add(parent, 'img');
-      img.src = photo.src;
-      img.alt = photo.alt || '';
-      img.loading = 'lazy';
+    function photoPath(work, number) {
+      const name = work.name + '_공연사진_' + String(number).padStart(2, '0') + '.jpg';
+      return ['웹용 사진', work.year, work.name, name].map(encodeURIComponent).join('/');
     }
 
-    const years = [...new Set(works.flatMap(work => work.performances.map(show => show.year)))];
-    for (const value of years.sort((a, b) => b - a)) {
-      year.add(new Option(value, value));
+    function photo(work, number, alt, eager) {
+      const image = node('img');
+      image.src = photoPath(work, number);
+      image.alt = alt;
+      image.decoding = 'async';
+      image.loading = eager ? 'eager' : 'lazy';
+      return image;
     }
 
-    function renderList() {
-      cards.replaceChildren();
-      const matches = works.filter(work => work.performances.some(show =>
-        (!year.value || String(show.year) === year.value) &&
-        (!role.value || show.roles.includes(role.value))
-      ));
-      const latest = work => Math.max(...work.performances.map(show => show.year));
-      matches.sort((a, b) => latest(b) - latest(a));
-      for (const work of matches) {
-        const card = add(cards, 'article');
-        const link = add(card, 'a');
-        link.href = '#work/' + encodeURIComponent(work.id);
-        if (work.cover) image(link, work.cover);
-        add(link, 'h2', work.title);
-        const showYears = [...new Set(work.performances.map(show => show.year))].sort((a, b) => b - a);
-        const roles = [...new Set(work.performances.flatMap(show => show.roles))];
-        add(card, 'p', showYears.join(', ') + ' · ' + roles.join(', '));
-      }
-      status.textContent = matches.length ? '작품 ' + matches.length + '개' :
-        works.length ? '선택한 역할과 연도에 해당하는 작품이 없습니다.' : '등록된 공연이 없습니다.';
+    function renderDetail(work) {
+      document.querySelector('#listing').hidden = true;
+      document.querySelector('#detail').hidden = false;
+      document.title = work.name + ' | Lim Eunju';
+      document.querySelector('#back').href = activeRole ? '?role=' + encodeURIComponent(activeRole) : 'index.html';
+      document.querySelector('#gallery-title').textContent = work.name;
+      document.querySelector('#gallery-meta').textContent = work.year + ' · ' + work.role;
+      const numbers = work.photos || Array.from({ length: work.count }, (_, i) => i + 1);
+      photos.replaceChildren(...numbers.map((number, i) => {
+        const link = node('a');
+        link.href = photoPath(work, number);
+        link.target = '_blank';
+        link.rel = 'noopener';
+        const label = work.name + ' 공연 사진 ' + (i + 1);
+        link.setAttribute('aria-label', label + ' 크게 보기 (새 탭)');
+        link.append(photo(work, number, label, i === 0));
+        return link;
+      }));
     }
 
-    function renderPage() {
-      const work = works.find(entry => location.hash === '#work/' + encodeURIComponent(entry.id));
-      listing.hidden = Boolean(work);
-      detail.hidden = !work;
-      detail.replaceChildren();
-      if (!work) {
-        document.title = 'Lim Eunju | 공연 아카이브';
-        renderList();
-        return;
-      }
-      document.title = work.title + ' | Lim Eunju';
-      add(detail, 'a', '← 전체 작품').href = '#';
-      add(detail, 'h2', work.title);
-      if (work.cover) image(detail, work.cover);
-      const history = add(detail, 'section');
-      add(history, 'h3', '공연 이력');
-      for (const show of [...work.performances].sort((a, b) => b.year - a.year)) {
-        add(history, 'h4', String(show.year));
-        add(history, 'p', [show.dates, show.venue, show.company, show.roles.join(', ')].filter(Boolean).join(' · '));
-      }
-      const contribution = add(detail, 'section');
-      add(contribution, 'h3', '나의 작업');
-      for (const item of work.contributions || []) {
-        add(contribution, 'h4', item.role);
-        add(contribution, 'p', item.description);
-      }
-      if (work.photos?.length || work.videos?.length) {
-        const records = add(detail, 'section');
-        add(records, 'h3', '사진과 작업 기록');
-        for (const photo of work.photos || []) {
-          const figure = add(records, 'figure');
-          image(figure, photo);
-          if (photo.caption) add(figure, 'figcaption', photo.caption);
-        }
-        for (const video of work.videos || []) {
-          const url = new URL(video.url, location.href);
-          if (url.protocol === 'https:' || url.protocol === 'http:') {
-            add(add(records, 'p'), 'a', video.label).href = url.href;
-          }
-        }
-      }
-      if (work.credits?.length) {
-        const credits = add(detail, 'section');
-        add(credits, 'h3', '크레딧');
-        const list = add(credits, 'ul');
-        for (const credit of work.credits) add(list, 'li', credit);
-      }
+    function render() {
+      const matches = works.filter(work => !activeRole || work.role === activeRole);
+      grid.replaceChildren(...matches.map((work, i) => {
+        const card = node('a', '', 'card');
+        const query = new URLSearchParams({ work: work.name });
+        if (activeRole) query.set('role', activeRole);
+        card.href = '?' + query.toString();
+        card.setAttribute('aria-label', work.name + ' · ' + work.role);
+        const cover = node('div', '', 'cover');
+        const title = node('span', work.name, 'cover-title');
+        title.setAttribute('aria-hidden', 'true');
+        const coverImage = photo(work, work.cover, '', i < 3);
+        if (work.focus) coverImage.style.objectPosition = work.focus;
+        cover.append(coverImage, title);
+        card.append(cover);
+        return card;
+      }));
+      if (!matches.length) grid.append(node('p', '선택한 역할에 해당하는 공연이 없습니다.', 'empty'));
+      status.textContent = '공연 ' + matches.length + '편';
     }
 
-    role.addEventListener('change', renderList);
-    year.addEventListener('change', renderList);
-    window.addEventListener('hashchange', renderPage);
-    renderPage();
+    const selectedWork = works.find(work => work.name === params.get('work'));
+    if (selectedWork) {
+      renderDetail(selectedWork);
+    } else {
+      for (const button of roles) {
+        button.setAttribute('aria-pressed', String(button.dataset.role === activeRole));
+        button.addEventListener('click', () => {
+          activeRole = button.dataset.role;
+          for (const control of roles) control.setAttribute('aria-pressed', String(control === button));
+          render();
+        });
+      }
+      render();
+    }
   </script>
 </body>
 </html>

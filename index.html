@@ -43,6 +43,14 @@
     .photos a { display: block; }
     .photos a:first-child { grid-column: 1 / -1; justify-self: center; }
     .photos img { display: block; width: 100%; max-height: 72vh; object-fit: contain; }
+    body.viewing-photo { background: #171615; color: #faf8f5; }
+    .viewing-photo > header { display: none; }
+    .viewer-bar { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .65rem clamp(1rem, 4vw, 3rem); background: #171615; }
+    .viewer-bar a { color: inherit; text-underline-offset: .2em; }
+    .viewer-bar h2 { margin: 0; font: 500 1rem "Noto Serif KR", Batang, serif; }
+    .viewer-photos figure { display: grid; justify-items: center; gap: .5rem; margin: 0 0 1.5rem; padding: 0 .75rem; }
+    .viewer-photos img { display: block; width: 100%; height: 82vh; height: 82svh; object-fit: contain; }
+    .viewer-photos figcaption { color: #d3cbc5; }
     @media (max-width: 29rem) { .wrap { width: calc(100% - 2rem); } .grid { gap: 1.25rem .65rem; } .meta { overflow-wrap: anywhere; } .photos { grid-template-columns: 1fr; } }
     @media (prefers-reduced-motion: reduce) { .cover img, .cover-title { transition: none; } }
   </style>
@@ -72,6 +80,13 @@
       <span id="gallery-meta" class="meta"></span>
     </div>
     <div id="photos" class="photos"></div>
+  </main>
+  <main id="viewer" aria-labelledby="viewer-title" hidden>
+    <div class="viewer-bar">
+      <a id="viewer-back" href="index.html">공연 상세로 돌아가기</a>
+      <h2 id="viewer-title"></h2>
+    </div>
+    <div id="viewer-photos" class="viewer-photos"></div>
   </main>
   <script>
     const works = [
@@ -113,6 +128,34 @@
       return image;
     }
 
+    function workQuery(work) {
+      const query = new URLSearchParams({ work: work.name });
+      if (activeRole) query.set('role', activeRole);
+      return query;
+    }
+
+    function photoNumbers(work) {
+      return work.photos || Array.from({ length: work.count }, (_, i) => i + 1);
+    }
+
+    function renderViewer(work, numbers, start) {
+      document.body.classList.add('viewing-photo');
+      document.querySelector('#listing').hidden = true;
+      document.querySelector('#viewer').hidden = false;
+      document.querySelector('#viewer-title').textContent = work.name;
+      document.querySelector('#viewer-back').href = '?' + workQuery(work).toString();
+      document.title = work.name + ' 공연 사진 | Lim Eunju';
+      document.querySelector('#viewer-photos').replaceChildren(...numbers.slice(start).map((number, i) => {
+        const figure = node('figure');
+        const position = start + i + 1;
+        figure.append(
+          photo(work, number, work.name + ' 공연 사진 ' + position, i === 0),
+          node('figcaption', position + ' / ' + numbers.length)
+        );
+        return figure;
+      }));
+    }
+
     function renderDetail(work) {
       document.querySelector('#listing').hidden = true;
       document.querySelector('#detail').hidden = false;
@@ -120,10 +163,12 @@
       document.querySelector('#back').href = activeRole ? '?role=' + encodeURIComponent(activeRole) : 'index.html';
       document.querySelector('#gallery-title').textContent = work.name;
       document.querySelector('#gallery-meta').textContent = work.year + ' · ' + work.role;
-      const numbers = work.photos || Array.from({ length: work.count }, (_, i) => i + 1);
+      const numbers = photoNumbers(work);
       photos.replaceChildren(...numbers.map((number, i) => {
         const link = node('a');
-        link.href = photoPath(work, number);
+        const query = workQuery(work);
+        query.set('photo', number);
+        link.href = '?' + query.toString();
         link.target = '_blank';
         link.rel = 'noopener';
         const label = work.name + ' 공연 사진 ' + (i + 1);
@@ -137,9 +182,7 @@
       const matches = works.filter(work => !activeRole || work.role === activeRole);
       grid.replaceChildren(...matches.map((work, i) => {
         const card = node('a', '', 'card');
-        const query = new URLSearchParams({ work: work.name });
-        if (activeRole) query.set('role', activeRole);
-        card.href = '?' + query.toString();
+        card.href = '?' + workQuery(work).toString();
         card.setAttribute('aria-label', work.name + ' · ' + work.role);
         const cover = node('div', '', 'cover');
         const title = node('span', work.name, 'cover-title');
@@ -156,7 +199,10 @@
 
     const selectedWork = works.find(work => work.name === params.get('work'));
     if (selectedWork) {
-      renderDetail(selectedWork);
+      const numbers = photoNumbers(selectedWork);
+      const start = numbers.findIndex(number => String(number) === params.get('photo'));
+      if (start >= 0) renderViewer(selectedWork, numbers, start);
+      else renderDetail(selectedWork);
     } else {
       for (const button of roles) {
         button.setAttribute('aria-pressed', String(button.dataset.role === activeRole));

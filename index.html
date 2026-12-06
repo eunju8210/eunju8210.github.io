@@ -36,7 +36,8 @@
     .cover { position: relative; overflow: hidden; background: #e7e1d9; aspect-ratio: 1; }
     .cover img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .24s ease; }
     .card:hover img { transform: scale(1.035); }
-    .cover-title { position: absolute; inset: 0; display: grid; place-items: center; padding: .55rem; background: rgb(20 16 14 / .48); color: white; text-align: center; font-size: clamp(.6875rem, 1.8vw, .875rem); overflow-wrap: anywhere; opacity: 0; transition: opacity .2s ease; }
+    .cover-title, .detail-head h2, .viewer-bar h2 { font-weight: 400; font-synthesis: none; }
+    .cover-title { position: absolute; inset: 0; display: grid; place-items: center; padding: .55rem; background: rgb(20 16 14 / .48); color: white; text-align: center; font-size: clamp(.625rem, 1.6vw, .8125rem); overflow-wrap: anywhere; opacity: 0; transition: opacity .2s ease; }
     .card:focus-visible .cover-title { opacity: 1; }
     @media (hover: hover) { .card:hover .cover-title { opacity: 1; } }
     .meta { display: block; margin-top: .2rem; color: var(--muted); font-size: .875rem; }
@@ -44,7 +45,7 @@
     .sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
     .detail-head { padding: 0 0 1.5rem; }
     .detail-head a { color: var(--accent); text-underline-offset: .2em; }
-    .detail-head h2 { margin: 1.1rem 0 .3rem; font-size: clamp(1.8rem, 5vw, 3rem); }
+    .detail-head h2 { margin: 1.1rem 0 .3rem; font-size: clamp(1.15rem, 3vw, 1.65rem); }
     .photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1rem; padding-bottom: 4rem; }
     .photos a { display: block; }
     .photos a:first-child { grid-column: 1 / -1; justify-self: center; }
@@ -53,7 +54,7 @@
     .viewing-photo > header { display: none; }
     .viewer-bar { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .65rem clamp(1rem, 4vw, 3rem); background: #171615; }
     .viewer-bar a { color: inherit; text-underline-offset: .2em; }
-    .viewer-bar h2 { margin: 0; font-size: 1rem; font-weight: 500; }
+    .viewer-bar h2 { margin: 0; font-size: .875rem; }
     .viewer-photos figure { display: grid; justify-items: center; gap: .5rem; margin: 0 0 1.5rem; padding: 0 .75rem; }
     .viewer-photos img { display: block; width: 100%; height: 82vh; height: 82svh; object-fit: contain; }
     .viewer-photos figcaption { color: #d3cbc5; }

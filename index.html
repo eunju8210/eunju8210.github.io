@@ -7,11 +7,18 @@
   <title>Lim Eunju</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500..700&amp;family=Gaegu:wght@400;700&amp;family=Noto+Serif+KR:wght@500&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500..700&amp;display=swap">
   <style>
     :root { color-scheme: light; --paper: #f9f8f5; --ink: #272421; --muted: #615951; --line: #d9d3cb; --accent: #79352f; }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--paper); color: var(--ink); font-family: Caveat, Gaegu, "Segoe Print", "Malgun Gothic", sans-serif; font-weight: 500; }
+    @font-face {
+      font-family: "Slow Gothic";
+      src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2304-01@1.0/neurimboGothicRegular.woff2") format("woff2");
+      font-weight: 400;
+      font-display: swap;
+      unicode-range: U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7FF;
+    }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Slow Gothic", Caveat, "Segoe Print", "Malgun Gothic", sans-serif; font-weight: 500; }
     button, select { font: inherit; color: inherit; }
     button { cursor: pointer; }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
@@ -29,7 +36,6 @@
     .cover { position: relative; overflow: hidden; background: #e7e1d9; aspect-ratio: 1; }
     .cover img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .24s ease; }
     .card:hover img { transform: scale(1.035); }
-    .cover-title, .detail-head h2 { font-family: "Noto Serif KR", Batang, serif; font-weight: 500; }
     .cover-title { position: absolute; inset: 0; display: grid; place-items: center; padding: .55rem; background: rgb(20 16 14 / .48); color: white; text-align: center; font-size: clamp(.6875rem, 1.8vw, .875rem); overflow-wrap: anywhere; opacity: 0; transition: opacity .2s ease; }
     .card:focus-visible .cover-title { opacity: 1; }
     @media (hover: hover) { .card:hover .cover-title { opacity: 1; } }
@@ -47,7 +53,7 @@
     .viewing-photo > header { display: none; }
     .viewer-bar { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .65rem clamp(1rem, 4vw, 3rem); background: #171615; }
     .viewer-bar a { color: inherit; text-underline-offset: .2em; }
-    .viewer-bar h2 { margin: 0; font: 500 1rem "Noto Serif KR", Batang, serif; }
+    .viewer-bar h2 { margin: 0; font-size: 1rem; font-weight: 500; }
     .viewer-photos figure { display: grid; justify-items: center; gap: .5rem; margin: 0 0 1.5rem; padding: 0 .75rem; }
     .viewer-photos img { display: block; width: 100%; height: 82vh; height: 82svh; object-fit: contain; }
     .viewer-photos figcaption { color: #d3cbc5; }

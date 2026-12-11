@@ -30,7 +30,7 @@
     .roles button { flex: none; min-height: 2.75rem; border: 0; background: transparent; padding: .5rem min(.55rem, 1cqi); font-size: min(.875rem, 3.3cqi); white-space: nowrap; }
     .roles button:focus-visible { outline-offset: -2px; }
     .roles button:hover, .roles button[aria-pressed="true"] { font-weight: 700; }
-    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem clamp(.8rem, 2.5vw, 1.75rem); padding-bottom: 4rem; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.8rem, 2.5vw, 1.75rem); padding-bottom: 4rem; }
     .card { display: block; color: inherit; text-decoration: none; }
     .cover { position: relative; overflow: hidden; background: #e7e1d9; aspect-ratio: 1; }
     .cover img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .24s ease; }
@@ -57,7 +57,7 @@
     .viewer-photos figure { display: grid; justify-items: center; gap: .5rem; margin: 0 0 1.5rem; padding: 0 .75rem; }
     .viewer-photos img { display: block; width: 100%; height: 82vh; height: 82svh; object-fit: contain; }
     .viewer-photos figcaption { color: #d3cbc5; }
-    @media (max-width: 29rem) { .wrap { width: calc(100% - 2rem); } .grid { gap: 1.25rem .65rem; } .meta { overflow-wrap: anywhere; } .photos { grid-template-columns: 1fr; } }
+    @media (max-width: 29rem) { .wrap { width: calc(100% - 2rem); } .grid { gap: .65rem; } .meta { overflow-wrap: anywhere; } .photos { grid-template-columns: 1fr; } }
     @media (prefers-reduced-motion: reduce) { .cover img, .cover-title { transition: none; } }
   </style>
 </head>

@@ -29,7 +29,7 @@
     .filter-bar { padding: .75rem 0; margin-bottom: 1rem; container-type: inline-size; }
     .roles { display: flex; align-items: center; gap: min(.4rem, 1cqi); }
     .roles button { flex: none; min-height: 2.75rem; border: 0; background: transparent; padding: .5rem min(.55rem, 1cqi); font-size: min(.875rem, 3cqi); white-space: nowrap; }
-    .category-qr { display: grid; flex: none; place-items: center; min-height: 2.75rem; padding-inline: min(.35rem, 1cqi); }
+    .roles .category-qr { display: grid; flex: none; place-items: center; min-height: 2.75rem; padding-inline: min(.35rem, 1cqi); }
     .qr-icon { position: relative; display: block; width: min(1rem, 6cqi); aspect-ratio: 1; }
     .qr-icon span { position: absolute; width: 40%; height: 40%; border: 1px solid currentColor; }
     .qr-icon span:nth-child(1) { top: 0; left: 0; }
@@ -37,6 +37,11 @@
     .qr-icon span:nth-child(3) { bottom: 0; left: 0; }
     .qr-icon span:nth-child(4) { right: 0; bottom: 0; border: 0; background: linear-gradient(currentColor 0 0) left top / 44% 44% no-repeat, linear-gradient(currentColor 0 0) right bottom / 44% 44% no-repeat; }
     .category-qr:focus-visible { outline-offset: -2px; }
+    .qr-dialog { width: min(22rem, calc(100% - 2rem)); max-height: calc(100% - 2rem); border: 1px solid var(--line); border-radius: .5rem; padding: 1rem; background: var(--paper); color: var(--ink); }
+    .qr-dialog::backdrop { background: rgb(20 16 14 / .55); }
+    .qr-dialog form { display: flex; justify-content: end; margin-bottom: .5rem; }
+    .qr-dialog button { border: 0; padding: .6rem; background: transparent; }
+    .qr-dialog img { display: block; width: 100%; height: auto; }
     .roles button:focus-visible { outline-offset: -2px; }
     .roles button:hover, .roles button[aria-pressed="true"] { font-weight: 700; }
     .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.8rem, 2.5vw, 1.75rem); padding-bottom: 4rem; }
@@ -83,9 +88,9 @@
         <button type="button" data-role="무대디자인" aria-pressed="false">SET DESIGN</button>
         <button type="button" data-role="의상디자인" aria-pressed="false">COSTUME DESIGN</button>
         <button type="button" data-role="인형" aria-pressed="false">PUPPETRY</button>
-        <a class="category-qr" href="홈페이지_QR.png" target="_blank" rel="noopener" aria-label="홈페이지 QR 코드 열기 (새 탭)">
+        <button class="category-qr" type="button" id="open-qr" aria-label="홈페이지 QR 코드 열기" aria-haspopup="dialog" aria-controls="qr-dialog">
           <span class="qr-icon" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
-        </a>
+        </button>
       </div>
     </div>
     <p id="status" class="sr-only" role="status"></p>
@@ -107,7 +112,14 @@
     </div>
     <div id="viewer-photos" class="viewer-photos"></div>
   </main>
+  <dialog class="qr-dialog" id="qr-dialog" aria-label="홈페이지 QR 코드">
+    <form method="dialog"><button type="submit" autofocus>닫기</button></form>
+    <img src="홈페이지_QR.png" width="888" height="888" alt="Lim Eunju 공개 홈페이지 QR 코드" loading="lazy">
+  </dialog>
   <script>
+    const qrDialog = document.querySelector('#qr-dialog');
+    document.querySelector('#open-qr').addEventListener('click', () => qrDialog.showModal());
+
     const works = [
       { name: '꼭두각 시간놀음', year: 2026, roles: ['연출'], cover: 5, focus: '72% 50%', count: 8 },
       { name: '와이프', year: 2026, roles: ['무대디자인'], cover: 15, focus: '58% 50%', count: 17 },

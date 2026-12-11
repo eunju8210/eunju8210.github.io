@@ -187,7 +187,30 @@
     function workQuery(work) {
       const query = new URLSearchParams({ work: work.name });
       if (activeRole) query.set('role', activeRole);
+      const listState = listStateFromUrl();
+      if (listState) addListState(query, listState);
       return query;
+    }
+
+    function listStateFromUrl() {
+      const view = params.get('listingView');
+      const y = params.get('listingY');
+      if ((view !== 'compact' && view !== 'expanded') || !/^\d+$/.test(y ?? '')) return null;
+      const scrollY = Number(y);
+      return Number.isSafeInteger(scrollY) ? { role: activeRole, view, scrollY } : null;
+    }
+
+    function addListState(query, state) {
+      query.set('listingView', state.view);
+      query.set('listingY', state.scrollY);
+    }
+
+    function currentListState() {
+      return {
+        role: activeRole,
+        view: grid.classList.contains('is-compact') ? 'compact' : 'expanded',
+        scrollY: Math.max(0, Math.round(window.scrollY))
+      };
     }
 
     function photoNumbers(work) {
@@ -216,7 +239,11 @@
       document.querySelector('#listing').hidden = true;
       document.querySelector('#detail').hidden = false;
       document.title = work.name + ' | Lim Eunju';
-      document.querySelector('#back').href = activeRole ? '?role=' + encodeURIComponent(activeRole) : 'index.html';
+      const backQuery = new URLSearchParams();
+      if (activeRole) backQuery.set('role', activeRole);
+      const listState = listStateFromUrl();
+      if (listState) addListState(backQuery, listState);
+      document.querySelector('#back').href = backQuery.size ? '?' + backQuery.toString() : 'index.html';
       document.querySelector('#gallery-title').textContent = work.name;
       document.querySelector('#gallery-meta').textContent = work.year + ' · ' + work.roles.join(' · ');
       const numbers = photoNumbers(work);
@@ -270,6 +297,14 @@
       grid.replaceChildren(...matches.map((work, i) => {
         const card = node('a', '', 'card');
         card.href = '?' + workQuery(work).toString();
+        function includeReturnPosition() {
+          const state = currentListState();
+          const query = workQuery(work);
+          addListState(query, state);
+          card.href = '?' + query.toString();
+        }
+        card.addEventListener('click', includeReturnPosition);
+        card.addEventListener('auxclick', includeReturnPosition);
         card.setAttribute('aria-label', [work.name, ...work.roles].join(' · '));
         const cover = node('div', '', 'cover');
         const title = node('span', work.name, 'cover-title');
@@ -293,11 +328,18 @@
       else renderDetail(selectedWork);
     } else {
       const viewToggle = document.querySelector('#view-toggle');
-      function switchView() {
-        const compact = grid.classList.toggle('is-compact');
+      const restored = history.state?.portfolioListing ?? listStateFromUrl();
+      if (restored && roles.some(button => button.dataset.role === restored.role)) activeRole = restored.role;
+      history.scrollRestoration = 'manual';
+
+      function setView(compact) {
+        grid.classList.toggle('is-compact', compact);
         viewToggle.setAttribute('aria-pressed', String(compact));
         viewToggle.title = compact ? '확대보기' : '모아보기';
         updateCenteredCard();
+      }
+      function switchView() {
+        setView(!grid.classList.contains('is-compact'));
       }
       viewToggle.addEventListener('click', () => {
         if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -309,6 +351,13 @@
       window.addEventListener('scroll', updateCenteredCard, { passive: true });
       window.addEventListener('resize', updateCenteredCard);
       touchGallery.addEventListener('change', updateCenteredCard);
+      window.addEventListener('pagehide', () => {
+        history.replaceState({ ...history.state, portfolioListing: currentListState() }, '');
+      });
+      window.addEventListener('pageshow', event => {
+        const saved = history.state?.portfolioListing;
+        if (event.persisted && saved) requestAnimationFrame(() => window.scrollTo(0, saved.scrollY));
+      });
       for (const button of roles) {
         button.setAttribute('aria-pressed', String(button.dataset.role === activeRole));
         button.addEventListener('click', () => {
@@ -317,7 +366,9 @@
           render();
         });
       }
+      setView(restored?.view !== 'expanded');
       render();
+      if (restored) requestAnimationFrame(() => window.scrollTo(0, restored.scrollY));
     }
   </script>
 </body>

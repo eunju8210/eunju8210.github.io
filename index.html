@@ -83,6 +83,10 @@
     .viewer-photos figure { display: grid; justify-items: center; gap: .5rem; margin: 0 0 1.5rem; padding: 0 .75rem; }
     .viewer-photos img { display: block; width: 100%; height: 82vh; height: 82svh; object-fit: contain; }
     .viewer-photos figcaption { color: #d3cbc5; }
+    .site-footer { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 1.25rem; padding-block: 1rem 2rem; border-top: 1px solid var(--line); color: var(--muted); }
+    .site-footer a { color: inherit; text-underline-offset: .2em; }
+    .site-footer a:hover { color: var(--ink); }
+    .viewing-photo .site-footer { display: none; }
     @media (max-width: 29rem) { .wrap { width: calc(100% - 2rem); } .grid { gap: .65rem; } .meta { overflow-wrap: anywhere; } .photos { grid-template-columns: 1fr; } }
     @view-transition { navigation: auto; }
     ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; }
@@ -132,6 +136,11 @@
     </div>
     <div id="viewer-photos" class="viewer-photos"></div>
   </main>
+  <footer class="wrap site-footer">
+    <span>© 2026 Lim Eunju</span>
+    <a href="https://www.instagram.com/space22064/">Instagram @space22064</a>
+    <a href="mailto:panda8210@naver.com">panda8210@naver.com</a>
+  </footer>
   <dialog class="qr-dialog" id="qr-dialog" aria-label="홈페이지 QR 코드">
     <form method="dialog"><button type="submit" autofocus>닫기</button></form>
     <img src="홈페이지_QR.png" width="888" height="888" alt="Lim Eunju 공개 홈페이지 QR 코드" loading="lazy">

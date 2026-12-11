@@ -30,7 +30,12 @@
     .roles { display: flex; align-items: center; gap: min(.4rem, 1cqi); }
     .roles button { flex: none; min-height: 2.75rem; border: 0; background: transparent; padding: .5rem min(.55rem, 1cqi); font-size: min(.875rem, 3cqi); white-space: nowrap; }
     .category-qr { display: grid; flex: none; place-items: center; min-height: 2.75rem; padding-inline: min(.35rem, 1cqi); }
-    .category-qr img { display: block; width: min(1.75rem, 8cqi); height: auto; }
+    .qr-icon { position: relative; display: block; width: min(1rem, 6cqi); aspect-ratio: 1; }
+    .qr-icon span { position: absolute; width: 40%; height: 40%; border: 1px solid currentColor; }
+    .qr-icon span:nth-child(1) { top: 0; left: 0; }
+    .qr-icon span:nth-child(2) { top: 0; right: 0; }
+    .qr-icon span:nth-child(3) { bottom: 0; left: 0; }
+    .qr-icon span:nth-child(4) { right: 0; bottom: 0; border: 0; background: linear-gradient(currentColor 0 0) left top / 44% 44% no-repeat, linear-gradient(currentColor 0 0) right bottom / 44% 44% no-repeat; }
     .category-qr:focus-visible { outline-offset: -2px; }
     .roles button:focus-visible { outline-offset: -2px; }
     .roles button:hover, .roles button[aria-pressed="true"] { font-weight: 700; }
@@ -78,8 +83,8 @@
         <button type="button" data-role="무대디자인" aria-pressed="false">SET DESIGN</button>
         <button type="button" data-role="의상디자인" aria-pressed="false">COSTUME DESIGN</button>
         <button type="button" data-role="인형" aria-pressed="false">PUPPETRY</button>
-        <a class="category-qr" href="홈페이지_QR.png" target="_blank" rel="noopener">
-          <img src="홈페이지_QR.png" width="28" height="28" alt="홈페이지 QR 코드 크게 보기 (새 탭)">
+        <a class="category-qr" href="홈페이지_QR.png" target="_blank" rel="noopener" aria-label="홈페이지 QR 코드 열기 (새 탭)">
+          <span class="qr-icon" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
         </a>
       </div>
     </div>

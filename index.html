@@ -149,7 +149,7 @@
     document.querySelector('#open-qr').addEventListener('click', () => qrDialog.showModal());
 
     const works = [
-      { name: '꼭두각 시간놀음', year: 2026, roles: ['연출'], cover: 5, focus: '72% 50%', count: 8 },
+      { name: '꼭두각 시간놀음', year: 2026, roles: ['연출', '무대디자인', '인형디자인'], cover: 5, focus: '72% 50%', count: 8 },
       { name: '와이프', year: 2026, roles: ['무대디자인'], cover: 15, focus: '58% 50%', count: 17 },
       { name: '플란다스의 미친개', year: 2026, roles: ['무대디자인', '의상디자인'], cover: 4, focus: '65% 50%', count: 10 },
       { name: '차나깨비 이야기', year: 2026, roles: ['의상디자인'], cover: 9, count: 11 },
@@ -375,7 +375,8 @@
     }
 
     function render() {
-      const matches = works.filter(work => !activeRole || work.roles.includes(activeRole));
+      const matches = works.filter(work => !activeRole || work.roles.includes(activeRole)
+        || (activeRole === '인형' && work.roles.includes('인형디자인')));
       grid.replaceChildren(...matches.map((work, i) => {
         const card = node('a', '', 'card');
         card.href = '?' + workQuery(work).toString();

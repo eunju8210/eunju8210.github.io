@@ -264,15 +264,24 @@
       if (/^-?\d+$/.test(offset ?? '')) backQuery.set('detailOffset', offset);
       document.querySelector('#viewer-back').href = '?' + backQuery.toString();
       document.title = work.name + ' 공연 사진 | Lim Eunju';
-      document.querySelector('#viewer-photos').replaceChildren(...numbers.slice(start).map((number, i) => {
+      let selectedFigure;
+      document.querySelector('#viewer-photos').replaceChildren(...numbers.map((number, i) => {
         const figure = node('figure');
-        const position = start + i + 1;
+        const position = i + 1;
+        if (i === start) selectedFigure = figure;
         figure.append(
-          photo(work, number, work.name + ' 공연 사진 ' + position, i === 0),
+          photo(work, number, work.name + ' 공연 사진 ' + position, i === start),
           node('figcaption', position + ' / ' + numbers.length)
         );
         return figure;
       }));
+      if (start > 0) {
+        requestAnimationFrame(() => {
+          const bar = document.querySelector('.viewer-bar').getBoundingClientRect();
+          const top = selectedFigure.getBoundingClientRect().top + window.scrollY;
+          window.scrollTo(0, Math.max(0, top - bar.height));
+        });
+      }
     }
 
     function renderDetail(work) {

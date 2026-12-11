@@ -40,6 +40,7 @@
     .cover-title { position: absolute; inset: 0; display: grid; place-items: center; padding: .55rem; background: rgb(20 16 14 / .48); color: white; text-align: center; font-size: clamp(.625rem, 1.6vw, .8125rem); overflow-wrap: anywhere; opacity: 0; transition: opacity .2s ease; }
     .card:focus-visible .cover-title { opacity: 1; }
     @media (hover: hover) { .card:hover .cover-title { opacity: 1; } }
+    @media (hover: none) and (pointer: coarse) { .card.is-centered .cover-title { opacity: 1; } }
     .meta { display: block; margin-top: .2rem; color: var(--muted); font-size: .875rem; }
     .empty { grid-column: 1 / -1; color: var(--muted); }
     .sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
@@ -191,6 +192,37 @@
       }));
     }
 
+    const touchGallery = matchMedia('(hover: none) and (pointer: coarse)');
+    let centeredCard;
+    let centerFrame;
+
+    function updateCenteredCard() {
+      if (centerFrame) return;
+      centerFrame = requestAnimationFrame(() => {
+        centerFrame = 0;
+        let nearest;
+        let distance = Infinity;
+        const centerX = innerWidth / 2;
+        const centerY = innerHeight / 2;
+        if (touchGallery.matches) {
+          for (const card of grid.children) {
+            if (!card.matches('.card')) continue;
+            const box = card.getBoundingClientRect();
+            if (box.top > centerY || box.bottom < centerY) continue;
+            const offset = Math.hypot(box.left + box.width / 2 - centerX, box.top + box.height / 2 - centerY);
+            if (offset < distance) {
+              nearest = card;
+              distance = offset;
+            }
+          }
+        }
+        if (nearest === centeredCard) return;
+        centeredCard?.classList.remove('is-centered');
+        nearest?.classList.add('is-centered');
+        centeredCard = nearest;
+      });
+    }
+
     function render() {
       const matches = works.filter(work => !activeRole || work.roles.includes(activeRole));
       grid.replaceChildren(...matches.map((work, i) => {
@@ -208,6 +240,7 @@
       }));
       if (!matches.length) grid.append(node('p', '선택한 역할에 해당하는 공연이 없습니다.', 'empty'));
       status.textContent = '공연 ' + matches.length + '편';
+      updateCenteredCard();
     }
 
     const selectedWork = works.find(work => work.name === params.get('work'));
@@ -217,6 +250,9 @@
       if (start >= 0) renderViewer(selectedWork, numbers, start);
       else renderDetail(selectedWork);
     } else {
+      window.addEventListener('scroll', updateCenteredCard, { passive: true });
+      window.addEventListener('resize', updateCenteredCard);
+      touchGallery.addEventListener('change', updateCenteredCard);
       for (const button of roles) {
         button.setAttribute('aria-pressed', String(button.dataset.role === activeRole));
         button.addEventListener('click', () => {

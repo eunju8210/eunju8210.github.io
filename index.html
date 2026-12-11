@@ -29,7 +29,13 @@
     .filter-bar { padding: .75rem 0; margin-bottom: 1rem; container-type: inline-size; }
     .roles { display: flex; align-items: center; gap: min(.4rem, 1cqi); }
     .roles button { flex: none; min-height: 2.75rem; border: 0; background: transparent; padding: .5rem min(.55rem, 1cqi); font-size: min(.875rem, 3cqi); white-space: nowrap; }
-    .roles .category-qr { display: grid; flex: none; place-items: center; min-height: 2.75rem; margin-inline-start: auto; padding-inline: min(.35rem, 1cqi) 0; color: #000; }
+    .roles .view-toggle, .roles .category-qr { display: grid; flex: none; place-items: center; min-height: 2.75rem; padding-inline: min(.35rem, 1cqi); color: #000; }
+    .roles .view-toggle { margin-inline-start: auto; }
+    .roles .category-qr { padding-inline-end: 0; }
+    .view-icon { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; width: min(1rem, 6cqi); aspect-ratio: 1; }
+    .view-icon span { border: 1px solid currentColor; }
+    .view-toggle[aria-pressed="true"] .view-icon { border: 1px solid currentColor; }
+    .view-toggle[aria-pressed="true"] .view-icon span { display: none; }
     .qr-icon { position: relative; display: block; width: min(1rem, 6cqi); aspect-ratio: 1; }
     .qr-icon span { position: absolute; width: 40%; height: 40%; border: 1px solid currentColor; }
     .qr-icon span:nth-child(1) { top: 0; left: 0; }
@@ -45,15 +51,18 @@
     .roles button:focus-visible { outline-offset: -2px; }
     .roles button:hover, .roles button[aria-pressed="true"] { font-weight: 700; }
     .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.8rem, 2.5vw, 1.75rem); padding-bottom: 4rem; }
+    .grid.is-compact { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     .card { display: block; color: inherit; text-decoration: none; }
     .cover { position: relative; overflow: hidden; background: #e7e1d9; aspect-ratio: 1; }
     .cover img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .24s ease; }
-    .card:hover img { transform: scale(1.035); }
     .cover-title, .detail-head h2, .viewer-bar h2 { font-weight: 400; font-synthesis: none; }
     .cover-title { position: absolute; inset: 0; display: grid; place-items: center; padding: .55rem; background: rgb(20 16 14 / .48); color: white; text-align: center; font-size: clamp(.625rem, 1.6vw, .8125rem); overflow-wrap: anywhere; opacity: 0; transition: opacity .2s ease; }
-    .card:focus-visible .cover-title { opacity: 1; }
-    @media (hover: hover) { .card:hover .cover-title { opacity: 1; } }
-    @media (hover: none) and (pointer: coarse) { .card.is-centered .cover-title { opacity: 1; } }
+    .grid:not(.is-compact) .card:focus-visible .cover-title { opacity: 1; }
+    @media (hover: hover) {
+      .grid:not(.is-compact) .card:hover img { transform: scale(1.035); }
+      .grid:not(.is-compact) .card:hover .cover-title { opacity: 1; }
+    }
+    @media (hover: none) and (pointer: coarse) { .grid:not(.is-compact) .card.is-centered .cover-title { opacity: 1; } }
     .meta { display: block; margin-top: .2rem; color: var(--muted); font-size: .875rem; }
     .empty { grid-column: 1 / -1; color: var(--muted); }
     .sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
@@ -72,7 +81,7 @@
     .viewer-photos figure { display: grid; justify-items: center; gap: .5rem; margin: 0 0 1.5rem; padding: 0 .75rem; }
     .viewer-photos img { display: block; width: 100%; height: 82vh; height: 82svh; object-fit: contain; }
     .viewer-photos figcaption { color: #d3cbc5; }
-    @media (max-width: 29rem) { .wrap { width: calc(100% - 2rem); } .grid { gap: .65rem; } .meta { overflow-wrap: anywhere; } .photos { grid-template-columns: 1fr; } }
+    @media (max-width: 29rem) { .wrap { width: calc(100% - 2rem); } .grid { gap: .65rem; } .grid.is-compact { grid-template-columns: repeat(4, minmax(0, 1fr)); } .meta { overflow-wrap: anywhere; } .photos { grid-template-columns: 1fr; } }
     @media (prefers-reduced-motion: reduce) { .cover img, .cover-title { transition: none; } }
   </style>
 </head>
@@ -88,6 +97,9 @@
         <button type="button" data-role="무대디자인" aria-pressed="false">SET DESIGN</button>
         <button type="button" data-role="의상디자인" aria-pressed="false">COSTUME DESIGN</button>
         <button type="button" data-role="인형" aria-pressed="false">PUPPETRY</button>
+        <button class="view-toggle" type="button" id="view-toggle" aria-label="모아보기" aria-pressed="false" aria-controls="works" title="모아보기">
+          <span class="view-icon" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        </button>
         <button class="category-qr" type="button" id="open-qr" aria-label="홈페이지 QR 코드 열기" aria-haspopup="dialog" aria-controls="qr-dialog">
           <span class="qr-icon" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
         </button>
@@ -227,7 +239,7 @@
         let distance = Infinity;
         const centerX = innerWidth / 2;
         const centerY = innerHeight / 2;
-        if (touchGallery.matches) {
+        if (touchGallery.matches && !grid.classList.contains('is-compact')) {
           for (const card of grid.children) {
             if (!card.matches('.card')) continue;
             const box = card.getBoundingClientRect();
@@ -273,6 +285,13 @@
       if (start >= 0) renderViewer(selectedWork, numbers, start);
       else renderDetail(selectedWork);
     } else {
+      const viewToggle = document.querySelector('#view-toggle');
+      viewToggle.addEventListener('click', () => {
+        const compact = grid.classList.toggle('is-compact');
+        viewToggle.setAttribute('aria-pressed', String(compact));
+        viewToggle.title = compact ? '확대보기' : '모아보기';
+        updateCenteredCard();
+      });
       window.addEventListener('scroll', updateCenteredCard, { passive: true });
       window.addEventListener('resize', updateCenteredCard);
       touchGallery.addEventListener('change', updateCenteredCard);

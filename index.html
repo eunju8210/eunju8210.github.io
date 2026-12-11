@@ -82,7 +82,12 @@
     .viewer-photos img { display: block; width: 100%; height: 82vh; height: 82svh; object-fit: contain; }
     .viewer-photos figcaption { color: #d3cbc5; }
     @media (max-width: 29rem) { .wrap { width: calc(100% - 2rem); } .grid { gap: .65rem; } .meta { overflow-wrap: anywhere; } .photos { grid-template-columns: 1fr; } }
-    @media (prefers-reduced-motion: reduce) { .cover img, .cover-title { transition: none; } }
+    @view-transition { navigation: auto; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; }
+    @media (prefers-reduced-motion: reduce) {
+      .cover img, .cover-title { transition: none; }
+      ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0s; }
+    }
   </style>
 </head>
 <body>
@@ -97,7 +102,7 @@
         <button type="button" data-role="무대디자인" aria-pressed="false">SET DESIGN</button>
         <button type="button" data-role="의상디자인" aria-pressed="false">COSTUME DESIGN</button>
         <button type="button" data-role="인형" aria-pressed="false">PUPPETRY</button>
-        <button class="view-toggle" type="button" id="view-toggle" aria-label="모아보기" aria-pressed="false" aria-controls="works" title="모아보기">
+        <button class="view-toggle" type="button" id="view-toggle" aria-label="모아보기" aria-pressed="true" aria-controls="works" title="확대보기">
           <span class="view-icon" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
         </button>
         <button class="category-qr" type="button" id="open-qr" aria-label="홈페이지 QR 코드 열기" aria-haspopup="dialog" aria-controls="qr-dialog">
@@ -106,7 +111,7 @@
       </div>
     </div>
     <p id="status" class="sr-only" role="status"></p>
-    <div id="works" class="grid"></div>
+    <div id="works" class="grid is-compact"></div>
     <noscript>공연 사진을 보려면 브라우저에서 JavaScript를 켜 주세요.</noscript>
   </main>
   <main class="wrap" id="detail" aria-labelledby="gallery-title" hidden>
@@ -288,11 +293,18 @@
       else renderDetail(selectedWork);
     } else {
       const viewToggle = document.querySelector('#view-toggle');
-      viewToggle.addEventListener('click', () => {
+      function switchView() {
         const compact = grid.classList.toggle('is-compact');
         viewToggle.setAttribute('aria-pressed', String(compact));
         viewToggle.title = compact ? '확대보기' : '모아보기';
         updateCenteredCard();
+      }
+      viewToggle.addEventListener('click', () => {
+        if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.startViewTransition(switchView);
+        } else {
+          switchView();
+        }
       });
       window.addEventListener('scroll', updateCenteredCard, { passive: true });
       window.addEventListener('resize', updateCenteredCard);

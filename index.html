@@ -24,6 +24,7 @@
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
     .wrap { width: min(100% - 3rem, 67rem); margin-inline: auto; }
     header { padding: clamp(3.5rem, 8vw, 7rem) 0 clamp(2rem, 5vw, 3.5rem); }
+    header:has(+ #listing:not([hidden])) { padding-bottom: clamp(.75rem, 2vw, 1.5rem); }
     h1 { margin: 0; font-size: clamp(3.75rem, 9vw, 6.75rem); font-weight: 500; line-height: 1; }
     .filter-bar { padding: .75rem 0; margin-bottom: 2rem; container-type: inline-size; }
     .roles { display: flex; gap: min(.4rem, 1cqi); }

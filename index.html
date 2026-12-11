@@ -72,7 +72,7 @@
     .photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1rem; padding-bottom: 4rem; }
     .photos a { display: block; }
     .photos a:first-child { grid-column: 1 / -1; justify-self: center; }
-    .photos img { display: block; width: 100%; max-height: 72vh; object-fit: contain; }
+    .photos img { display: block; width: 100%; height: auto; max-height: 72vh; object-fit: contain; }
     body.viewing-photo { background: #171615; color: #faf8f5; }
     .viewing-photo > header { display: none; }
     .viewer-bar { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .65rem clamp(1rem, 4vw, 3rem); background: #171615; }
@@ -155,6 +155,24 @@
       { name: '열다섯 십오', year: 2022, roles: ['연출', '인형', '무대디자인'], cover: 10, count: 10 },
       { name: '극동시베리아순례길', year: 2022, roles: ['무대디자인'], cover: 9, count: 9 }
     ];
+    const photoDimensions = {
+      "극동시베리아순례길": {"1":"727x484","2":"727x484","3":"727x484","4":"727x484","5":"727x484","6":"727x484","7":"650x386","8":"768x512","9":"803x512"},
+      "열다섯 십오": {"1":"1600x805","2":"1600x805","3":"1600x805","4":"1600x805","5":"1600x805","6":"1600x805","7":"1600x805","8":"1600x805","9":"1600x805","10":"1600x805"},
+      "신파의세기": {"1":"700x455","2":"640x417","3":"600x382"},
+      "안녕,도요": {"1":"960x1280","2":"960x1280","3":"960x1280","4":"1280x961","5":"960x1280","6":"1280x961","7":"1280x961","8":"960x1280","9":"960x1280","10":"1280x961"},
+      "박첨지뎐1": {"1":"1600x1067","2":"1600x1067","3":"1600x1067","4":"1600x1067","5":"1600x1067","6":"1600x1067","7":"1600x1067","8":"1600x1067","9":"1406x938"},
+      "청비와 쓰담특공대": {"1":"1200x800","2":"1200x800","3":"1200x800","4":"1200x800","5":"1600x1067","6":"1067x1600"},
+      "0의 시간": {"1":"1600x1068","2":"1600x1068","3":"1600x1068","4":"1600x1068","5":"1600x1068","6":"1068x1600","7":"1068x1600","8":"1600x1068","9":"1068x1600","10":"1600x1068","11":"1068x1600","12":"1600x1068","13":"1600x1068","14":"1068x1600","15":"1600x1068","16":"1600x1068","17":"1068x1600","18":"1600x1068","19":"1068x1600","20":"1068x1600","21":"1600x1068","22":"1068x1600","23":"1068x1600"},
+      "개화만사성": {"1":"1600x1068","2":"1600x1068","3":"1600x1068","4":"1600x1068","5":"1068x1600","6":"1600x1068","7":"1600x1068"},
+      "박첨지뎐 2": {"1":"960x442","2":"500x333","3":"500x333","4":"500x333","5":"500x333","6":"500x333","7":"1000x667"},
+      "소녀춘향": {"1":"1600x1067","2":"1600x1067","3":"1600x1067","4":"1600x1067","5":"1600x1067","6":"1600x1067","7":"1600x1067","8":"1600x1067","9":"1600x1067","10":"1600x1067","11":"1600x1067","12":"1600x1067","13":"1600x1067","14":"1600x1066","15":"1600x1067","16":"1600x1067"},
+      "홍위의 벗": {"1":"1200x1600","23":"1200x1600","43":"1200x1600","47":"1200x1600","48":"1200x1600","49":"1200x1600","50":"1200x1600","56":"600x400","57":"600x400","58":"600x400"},
+      "꼭두각 시간놀음": {"1":"1600x1067","2":"1600x1067","3":"1600x1067","4":"1600x1067","5":"1600x1067","6":"1600x1067","7":"1600x1067","8":"1600x1067"},
+      "아버지의 해방일지": {"1":"1600x1067","2":"1600x1067","3":"1600x1067","4":"1600x1067","5":"1600x1067","6":"1600x1065","7":"1600x1067","8":"1600x1067","9":"1600x1067","10":"1600x1067"},
+      "와이프": {"1":"1600x1067","2":"1600x1067","3":"1600x1067","4":"1067x1600","5":"1600x1067","6":"1600x1067","7":"1600x1067","8":"1600x1067","9":"1600x1067","10":"1600x1067","11":"1600x1067","12":"1600x1067","13":"1600x1067","14":"1600x1067","15":"1600x1067","16":"1600x1067","17":"1600x1067"},
+      "차나깨비 이야기": {"1":"1600x1067","2":"1600x1067","3":"1600x1067","4":"1600x1067","5":"1600x1067","6":"1067x1600","7":"1067x1600","8":"1600x1067","9":"1600x1067","10":"1600x1067","11":"1600x1067"},
+      "플란다스의 미친개": {"1":"1600x1067","2":"1600x1067","3":"1067x1600","4":"1600x1067","5":"1600x1067","6":"1067x1600","7":"1067x1600","8":"1600x1067","9":"1067x1600","10":"1600x1067"}
+    };
     const grid = document.querySelector('#works');
     const status = document.querySelector('#status');
     const roles = [...document.querySelectorAll('[data-role]')];
@@ -179,6 +197,12 @@
       const image = node('img');
       image.src = photoPath(work, number);
       image.alt = alt;
+      const dimensions = photoDimensions[work.name]?.[number];
+      if (dimensions) {
+        const [width, height] = dimensions.split('x').map(Number);
+        image.width = width;
+        image.height = height;
+      }
       image.decoding = 'async';
       image.loading = eager ? 'eager' : 'lazy';
       return image;
@@ -222,7 +246,11 @@
       document.querySelector('#listing').hidden = true;
       document.querySelector('#viewer').hidden = false;
       document.querySelector('#viewer-title').textContent = work.name;
-      document.querySelector('#viewer-back').href = '?' + workQuery(work).toString();
+      const backQuery = workQuery(work);
+      backQuery.set('returnPhoto', numbers[start]);
+      const offset = params.get('detailOffset');
+      if (/^-?\d+$/.test(offset ?? '')) backQuery.set('detailOffset', offset);
+      document.querySelector('#viewer-back').href = '?' + backQuery.toString();
       document.title = work.name + ' 공연 사진 | Lim Eunju';
       document.querySelector('#viewer-photos').replaceChildren(...numbers.slice(start).map((number, i) => {
         const figure = node('figure');
@@ -249,9 +277,16 @@
       const numbers = photoNumbers(work);
       photos.replaceChildren(...numbers.map((number, i) => {
         const link = node('a');
+        link.id = 'detail-photo-' + number;
         const query = workQuery(work);
         query.set('photo', number);
         link.href = '?' + query.toString();
+        function savePhotoPosition() {
+          query.set('detailOffset', Math.round(link.getBoundingClientRect().top));
+          link.href = '?' + query.toString();
+        }
+        link.addEventListener('click', savePhotoPosition);
+        link.addEventListener('auxclick', savePhotoPosition);
         link.target = '_blank';
         link.rel = 'noopener';
         const label = work.name + ' 공연 사진 ' + (i + 1);
@@ -259,6 +294,15 @@
         link.append(photo(work, number, label, i === 0));
         return link;
       }));
+      const returnPhoto = numbers.find(number => String(number) === params.get('returnPhoto'));
+      if (returnPhoto !== undefined) {
+        const target = document.querySelector('#detail-photo-' + returnPhoto);
+        const offset = Number(params.get('detailOffset') ?? 12);
+        requestAnimationFrame(() => {
+          const top = target.getBoundingClientRect().top + window.scrollY;
+          window.scrollTo(0, Math.max(0, top - (Number.isSafeInteger(offset) ? offset : 12)));
+        });
+      }
     }
 
     const touchGallery = matchMedia('(hover: none) and (pointer: coarse)');

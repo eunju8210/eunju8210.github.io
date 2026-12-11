@@ -262,10 +262,12 @@
       backQuery.set('returnPhoto', numbers[start]);
       const offset = params.get('detailOffset');
       if (/^-?\d+$/.test(offset ?? '')) backQuery.set('detailOffset', offset);
-      document.querySelector('#viewer-back').href = '?' + backQuery.toString();
+      const back = document.querySelector('#viewer-back');
+      back.href = '?' + backQuery.toString();
       document.title = work.name + ' 공연 사진 | Lim Eunju';
       let selectedFigure;
-      document.querySelector('#viewer-photos').replaceChildren(...numbers.map((number, i) => {
+      const viewerPhotos = document.querySelector('#viewer-photos');
+      viewerPhotos.replaceChildren(...numbers.map((number, i) => {
         const figure = node('figure');
         const position = i + 1;
         if (i === start) selectedFigure = figure;
@@ -275,6 +277,21 @@
         );
         return figure;
       }));
+      viewerPhotos.addEventListener('click', event => {
+        if (event.target.closest('figcaption')) return;
+        if (event.target.matches('img')) {
+          const image = event.target;
+          if (!image.naturalWidth || !image.naturalHeight) return;
+          const box = image.getBoundingClientRect();
+          const scale = Math.min(box.width / image.naturalWidth, box.height / image.naturalHeight);
+          const halfWidth = image.naturalWidth * scale / 2;
+          const halfHeight = image.naturalHeight * scale / 2;
+          const x = event.clientX - (box.left + box.width / 2);
+          const y = event.clientY - (box.top + box.height / 2);
+          if (Math.abs(x) <= halfWidth && Math.abs(y) <= halfHeight) return;
+        }
+        location.assign(back.href);
+      });
       if (start > 0) {
         requestAnimationFrame(() => {
           const bar = document.querySelector('.viewer-bar').getBoundingClientRect();

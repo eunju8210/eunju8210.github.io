@@ -56,7 +56,7 @@
     .card { display: block; color: inherit; text-decoration: none; }
     .cover { position: relative; overflow: hidden; background: #e7e1d9; aspect-ratio: 1; container-type: inline-size; }
     .cover img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .24s ease; }
-    .cover-title, .detail-head h2, .viewer-bar h2 { font-weight: 400; font-synthesis: none; }
+    .cover-title, .detail-head h2 { font-weight: 400; font-synthesis: none; }
     .cover-title { position: absolute; inset: 0; display: grid; place-items: center; padding: .55rem; background: rgb(20 16 14 / .48); color: white; text-align: center; font-size: clamp(1.15rem, 5cqi, 2.5rem); overflow-wrap: anywhere; opacity: 0; transition: opacity .2s ease; }
     .grid:not(.is-compact) .card:focus-visible .cover-title { opacity: 1; }
     @media (hover: hover) {
@@ -79,7 +79,6 @@
     .viewer-bar { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .65rem clamp(1rem, 4vw, 3rem); background: #171615; }
     .viewer-bar a { color: inherit; text-underline-offset: .2em; }
     .viewer-bar .viewer-home { font-size: 1.75rem; line-height: 1; text-decoration: none; }
-    .viewer-bar h2 { margin: 0; font-size: .875rem; }
     .viewer-photos figure { display: grid; justify-items: center; gap: .5rem; margin: 0 0 1.5rem; padding: 0 .75rem; }
     .viewer-photos img { display: block; width: 100%; height: 82vh; height: 82svh; object-fit: contain; }
     .viewer-photos figcaption { color: #d3cbc5; }
@@ -128,11 +127,9 @@
     </div>
     <div id="photos" class="photos"></div>
   </main>
-  <main id="viewer" aria-labelledby="viewer-title" hidden>
+  <main id="viewer" aria-label="공연 사진 확대 보기" hidden>
     <div class="viewer-bar">
       <a class="viewer-home" href="index.html">Lim Eunju</a>
-      <a id="viewer-back" href="index.html">공연 상세로 돌아가기</a>
-      <h2 id="viewer-title"></h2>
     </div>
     <div id="viewer-photos" class="viewer-photos"></div>
   </main>
@@ -257,13 +254,11 @@
       document.body.classList.add('viewing-photo');
       document.querySelector('#listing').hidden = true;
       document.querySelector('#viewer').hidden = false;
-      document.querySelector('#viewer-title').textContent = work.name;
       const backQuery = workQuery(work);
       backQuery.set('returnPhoto', numbers[start]);
       const offset = params.get('detailOffset');
       if (/^-?\d+$/.test(offset ?? '')) backQuery.set('detailOffset', offset);
-      const back = document.querySelector('#viewer-back');
-      back.href = '?' + backQuery.toString();
+      const detailUrl = '?' + backQuery.toString();
       document.title = work.name + ' 공연 사진 | Lim Eunju';
       let selectedFigure;
       const viewerPhotos = document.querySelector('#viewer-photos');
@@ -290,7 +285,10 @@
           const y = event.clientY - (box.top + box.height / 2);
           if (Math.abs(x) <= halfWidth && Math.abs(y) <= halfHeight) return;
         }
-        location.assign(back.href);
+        location.assign(detailUrl);
+      });
+      window.addEventListener('keydown', event => {
+        if (event.key === 'Escape') location.assign(detailUrl);
       });
       if (start > 0) {
         requestAnimationFrame(() => {
